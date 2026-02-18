@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coping Compass – You, Interrupted</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface2: #f8f9fb;
+    --border: #e4e8ed;
+    --ink: #1a1f2e;
+    --muted: #6b7280;
+    --light-text: #9ca3af;
+    --red: #e53935;
+    --red-hover: #c62828;
+    --red-light: #fdecea;
+    --red-border: rgba(229,57,53,0.2);
+    --teal: #00796b;
+    --teal-light: #e0f2f1;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(160deg, #f0f2f5 0%, #e8ecf1 100%);
+    min-height: 100vh;
+    color: var(--ink);
+    padding-bottom: 60px;
+  }
+
+  /* ── Navbar ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    height: 64px;
+    box-shadow: var(--shadow-sm);
+  }
+  .header-brand { display: flex; align-items: center; gap: 10px; }
+  .brand-dot {
+    width: 36px; height: 36px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: white;
+  }
+  .brand-text { font-size: 0.82rem; color: var(--muted); }
+  .brand-text strong { display: block; font-size: 0.95rem; color: var(--ink); font-weight: 600; }
+  .header-badge {
+    margin-left: auto;
+    background: var(--red-light);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 24px 36px;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-weight: 700; color: var(--ink); line-height: 1.25; margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 0.9rem; color: var(--muted);
+    max-width: 520px; margin: 0 auto; line-height: 1.65;
+  }
+
+  /* ── Main ── */
+  .main { max-width: 680px; margin: 0 auto; padding: 32px 20px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .card-header h3 {
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .card-body { padding: 20px 22px; }
+  .instruction-text { font-size: 0.88rem; color: var(--muted); line-height: 1.72; }
+  .instruction-text strong { color: var(--ink); }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .progress-track {
+    flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--red); border-radius: 3px;
+    transition: width 0.35s ease; width: 0%;
+  }
+  .progress-label { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+  /* ── Question card ── */
+  .q-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .q-card.answered {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px var(--red-light);
+  }
+  .q-top { display: flex; gap: 10px; margin-bottom: 14px; }
+  .q-num {
+    font-size: 0.78rem; font-weight: 700; color: var(--red);
+    min-width: 20px; padding-top: 2px;
+  }
+  .q-text { font-size: 0.9rem; line-height: 1.55; color: var(--ink); }
+
+  /* ── Inline scale ── */
+  .scale-inline {
+    display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+  }
+  .scale-option {
+    flex: 1; min-width: 52px;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 5px; cursor: pointer;
+  }
+  .scale-option input[type="radio"] { display: none; }
+  .scale-btn-inner {
+    width: 100%; height: 40px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--muted); transition: all 0.15s; cursor: pointer;
+  }
+  .scale-option:hover .scale-btn-inner {
+    border-color: var(--red); color: var(--red); background: var(--red-light);
+  }
+  .scale-option input:checked + .scale-btn-inner {
+    background: var(--red); border-color: var(--red); color: white;
+  }
+  .scale-val-label {
+    font-size: 9px; color: var(--light-text);
+    text-align: center; line-height: 1.3; font-weight: 500; max-width: 60px;
+  }
+  .scale-option input:checked ~ .scale-val-label { color: var(--red); font-weight: 600; }
+
+  /* ── Submit ── */
+  .submit-btn {
+    width: 100%; padding: 16px 24px;
+    background: var(--red); color: white; border: none;
+    border-radius: var(--radius); font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.02em; margin-top: 8px;
+  }
+  .submit-btn:hover {
+    background: var(--red-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(229,57,53,0.3);
+  }
+  .submit-btn:active { transform: translateY(0); }
+
+  .error-msg {
+    display: none; font-size: 0.82rem; color: var(--red);
+    background: var(--red-light); border: 1px solid var(--red-border);
+    border-radius: 8px; padding: 10px 14px; margin-top: 10px; text-align: center;
+  }
+  .error-msg.show { display: block; }
+
+  /* ── Result ── */
+  .result-section { display: none; margin-top: 24px; animation: riseUp 0.45s ease; }
+  .result-section.show { display: block; }
+  @keyframes riseUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Dominant header */
+  .result-dominant {
+    background: var(--red);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    text-align: center;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-dominant::before {
+    content: ''; position: absolute;
+    top: -50px; right: -50px; width: 180px; height: 180px;
+    border-radius: 50%; background: rgba(255,255,255,0.07);
+  }
+  .result-dominant::after {
+    content: ''; position: absolute;
+    bottom: -40px; left: -40px; width: 140px; height: 140px;
+    border-radius: 50%; background: rgba(255,255,255,0.05);
+  }
+  .dom-eyebrow {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 10px;
+  }
+  .dom-icon { font-size: 2.6rem; display: block; margin-bottom: 8px; }
+  .dom-name { font-size: 1.6rem; font-weight: 700; color: white; margin-bottom: 4px; }
+  .dom-sub {
+    display: inline-block; background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35); color: white;
+    font-size: 0.8rem; font-weight: 500; padding: 4px 14px;
+    border-radius: 20px; letter-spacing: 0.04em;
+  }
+
+  /* Scores card */
+  .scores-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .bar-row { padding: 16px 22px; border-bottom: 1px solid var(--border); }
+  .bar-row:last-child { border-bottom: none; }
+  .bar-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .bar-name { font-size: 0.88rem; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .dominant-tag {
+    background: var(--red-light); color: var(--red);
+    font-size: 9px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .bar-scores { display: flex; gap: 14px; align-items: center; }
+  .bar-sum { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+  .bar-avg { font-size: 1rem; font-weight: 700; color: var(--red); }
+  .bar-track {
+    height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-bottom: 5px;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 4px; background: var(--red);
+    transition: width 0.85s cubic-bezier(0.16,1,0.3,1);
+  }
+  .bar-level { font-size: 11px; color: var(--light-text); font-weight: 500; }
+
+  /* Insight */
+  .insight-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+  }
+  .insight-body { padding: 20px 22px; }
+  .insight-body p { font-size: 0.88rem; color: var(--muted); line-height: 1.75; margin-bottom: 14px; }
+  .insight-quote {
+    border-left: 3px solid var(--red); padding: 12px 16px;
+    background: var(--red-light); border-radius: 0 8px 8px 0;
+    font-size: 0.9rem; font-style: italic; color: var(--ink); line-height: 1.6;
+  }
+
+  .reset-btn {
+    width: 100%; padding: 13px; background: none;
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    color: var(--muted); font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  @media (max-width: 500px) {
+    .scale-option { min-width: 44px; }
+    .scale-btn-inner { height: 36px; font-size: 12px; }
+    .scale-val-label { font-size: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="header">
+  <div class="header-brand">
+    <div class="brand-dot">M</div>
+    <div class="brand-text">
+      <strong>Monoshij</strong>
+      Reshape Your Mind
+    </div>
+  </div>
+  <div class="header-badge">Part 3 · Coping Compass</div>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-eyebrow">Workshop: You, Interrupted</div>
+  <h1>The Coping Compass</h1>
+  <p>21 statements about how you respond to difficult situations. Your honest answers will reveal your natural coping strengths — there are no right or wrong styles.</p>
+</div>
+
+<div class="main">
+
+  <!-- Instruction -->
+  <div class="card">
+    <div class="card-header"><h3>Instructions</h3></div>
+    <div class="card-body">
+      <p class="instruction-text">
+        Think about a recent time when you faced something difficult, stressful, or upsetting. The statements below describe different ways people commonly respond in those moments.
+        <br><br>
+        For each statement, use the scale of <strong>1 to 5</strong> to show how much you engage in that activity when things get hard. <strong>Go with your gut — every coping style has genuine strengths.</strong> This is simply a picture of how you currently show up, and that picture is your starting point.
+      </p>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="ciss-prog"></div></div>
+    <div class="progress-label" id="ciss-prog-txt">0 of 21 answered</div>
+  </div>
+
+  <!-- Questions injected here -->
+  <div id="ciss-questions"></div>
+
+  <button class="submit-btn" onclick="calcCISS()">Reveal My Coping Compass →</button>
+  <div class="error-msg" id="ciss-error">Please answer all 21 statements before revealing your results.</div>
+
+  <!-- Result -->
+  <div class="result-section" id="ciss-result">
+    <div class="result-dominant">
+      <div class="dom-eyebrow">Your dominant coping style</div>
+      <span class="dom-icon" id="ciss-dom-icon">—</span>
+      <div class="dom-name" id="ciss-dom-name">—</div>
+      <div class="dom-sub" id="ciss-dom-sub">—</div>
+    </div>
+
+    <div class="scores-card">
+      <div class="card-header"><h3>All Three Styles — Your Scores</h3></div>
+      <div id="ciss-bars"></div>
+    </div>
+
+    <div class="insight-card">
+      <div class="card-header"><h3>What this means for you</h3></div>
+      <div class="insight-body">
+        <p id="ciss-insight"></p>
+        <div class="insight-quote" id="ciss-quote"></div>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetCISS()">↺ Start over</button>
+  </div>
+
+</div>
+
+<script>
+const CISS_ITEMS = [
+  "Focus on the problem and see how I can solve it.",
+  "Blame myself for having gotten into this situation.",
+  "Treat myself to a favourite food or snack.",
+  "Think about how I have solved similar problems.",
+  "Feel anxious about not being able to cope.",
+  "Go out for a snack or meal.",
+  "Determine a course of action and follow it.",
+  "Blame myself for being too emotional about the situation.",
+  "Buy myself something.",
+  "Work to understand the situation.",
+  "Become very upset.",
+  "Visit a friend.",
+  "Take corrective action immediately.",
+  "Blame myself for not knowing what to do.",
+  "Spend time with a special person.",
+  "Think about the event and learn from my mistakes.",
+  "Wish that I could change what had happened or how I felt.",
+  "Phone a friend.",
+  "Analyse the problem before reacting.",
+  "Focus on my general inadequacies.",
+  "Take time off and get away from the situation."
+];
+
+// 1-indexed
+const TASK_IDX    = [1,4,7,10,13,16,19];
+const EMOTION_IDX = [2,5,8,11,14,17,20];
+const AVOID_IDX   = [3,6,9,12,15,18,21];
+
+const SCALE_LABELS = ["Not at all", "Rarely", "Sometimes", "Often", "Very much"];
+const cissAnswers  = new Array(21).fill(null);
+
+function buildCISS() {
+  const container = document.getElementById('ciss-questions');
+  CISS_ITEMS.forEach((text, i) => {
+    const n = i + 1;
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'ciss-card-' + i;
+
+    let scaleHTML = '<div class="scale-inline">';
+    for (let v = 1; v <= 5; v++) {
+      scaleHTML += `
+        <label class="scale-option">
+          <input type="radio" name="ciss_q${i}" value="${v}" onchange="cissSelect(${i}, ${v})">
+          <div class="scale-btn-inner">${v}</div>
+          <span class="scale-val-label">${SCALE_LABELS[v-1]}</span>
+        </label>`;
+    }
+    scaleHTML += '</div>';
+
+    card.innerHTML = `
+      <div class="q-top">
+        <span class="q-num">${n}</span>
+        <span class="q-text">${text}</span>
+      </div>
+      ${scaleHTML}
+    `;
+    container.appendChild(card);
+  });
+}
+
+function cissSelect(idx, val) {
+  cissAnswers[idx] = val;
+  document.getElementById('ciss-card-' + idx).classList.add('answered');
+  const answered = cissAnswers.filter(v => v !== null).length;
+  document.getElementById('ciss-prog').style.width = (answered / 21 * 100) + '%';
+  document.getElementById('ciss-prog-txt').textContent = answered + ' of 21 answered';
+  document.getElementById('ciss-error').classList.remove('show');
+}
+
+function sumGroup(idxArr) {
+  return idxArr.reduce((s, n) => s + cissAnswers[n - 1], 0);
+}
+
+function calcCISS() {
+  if (cissAnswers.includes(null)) {
+    document.getElementById('ciss-error').classList.add('show');
+    return;
+  }
+
+  const taskSum  = sumGroup(TASK_IDX);
+  const emoSum   = sumGroup(EMOTION_IDX);
+  const avoSum   = sumGroup(AVOID_IDX);
+
+  const styles = [
+    {
+      key: 'task', name: 'Task-Oriented', sub: 'Problem-solving & action',
+      icon: '🎯', sum: taskSum, avg: taskSum / 7,
+      insight: 'When stress hits, your first instinct is to understand it and fix it. You think through options, take action, and stay focused on what can actually be changed. This is a powerful strength — especially in situations where problems are genuinely solvable. Your growth edge is learning to slow down and simply be present when others just need to feel heard, not helped.',
+      quote: '"Before offering a solution, try asking: \'Do you want advice, or do you just need me to listen?\'"'
+    },
+    {
+      key: 'emotion', name: 'Emotion-Oriented', sub: 'Feeling & processing',
+      icon: '💙', sum: emoSum, avg: emoSum / 7,
+      insight: 'You process stress by feeling through it. You are attuned to your emotional world, and you take things to heart. This depth of feeling makes you empathetic and self-aware. It can also mean stress lingers and self-criticism creeps in. Your growth edge is learning to distinguish what is yours to carry from what belongs to the situation — or to someone else entirely.',
+      quote: '"When something stings, ask yourself: \'Is this actually about me, or am I taking on more than I need to?\'"'
+    },
+    {
+      key: 'avoidance', name: 'Avoidance-Oriented', sub: 'Distraction & stepping back',
+      icon: '🌿', sum: avoSum, avg: avoSum / 7,
+      insight: 'When things get hard, you instinctively create distance — through distraction, connection with others, or simply stepping away to breathe. This gives you space and prevents impulsive reactions. It is a legitimate and often underrated coping style. Your growth edge is communicating your need for space so others do not misread your stepping back as not caring.',
+      quote: '"Try saying: \'I need a little time to process, but I am coming back. I am not shutting you out.\'"'
+    }
+  ];
+
+  const dominant = styles.reduce((a, b) => a.sum >= b.sum ? a : b);
+
+  // Dominant header
+  document.getElementById('ciss-dom-icon').textContent = dominant.icon;
+  document.getElementById('ciss-dom-name').textContent = dominant.name;
+  document.getElementById('ciss-dom-sub').textContent = dominant.sub;
+
+  // Bars
+  const barsContainer = document.getElementById('ciss-bars');
+  barsContainer.innerHTML = '';
+  const maxPossible = 35;
+  styles.forEach(s => {
+    const pct = Math.round((s.sum / maxPossible) * 100);
+    const isDom = s.key === dominant.key;
+    const level = s.avg >= 3.5 ? 'High use — your default' : s.avg >= 2.5 ? 'Moderate use' : 'Lower use';
+    barsContainer.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-name">
+            ${s.icon} ${s.name}
+            ${isDom ? '<span class="dominant-tag">Dominant</span>' : ''}
+          </span>
+          <div class="bar-scores">
+            <span class="bar-sum">Total: ${s.sum}/35</span>
+            <span class="bar-avg">${s.avg.toFixed(2)}</span>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%" data-pct="${pct}"></div>
+        </div>
+        <div class="bar-level">${level}</div>
+      </div>`;
+  });
+
+  // Insight
+  document.getElementById('ciss-insight').textContent = dominant.insight;
+  document.getElementById('ciss-quote').textContent = dominant.quote;
+
+  const result = document.getElementById('ciss-result');
+  result.classList.add('show');
+  setTimeout(() => result.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill[data-pct]').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 250);
+}
+
+function resetCISS() {
+  cissAnswers.fill(null);
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('answered'));
+  document.getElementById('ciss-result').classList.remove('show');
+  document.getElementById('ciss-prog').style.width = '0%';
+  document.getElementById('ciss-prog-txt').textContent = '0 of 21 answered';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildCISS();
+</script>
+</body>
+</html>

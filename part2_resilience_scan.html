@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resilience Scan – You, Interrupted</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface2: #f8f9fb;
+    --border: #e4e8ed;
+    --ink: #1a1f2e;
+    --muted: #6b7280;
+    --light-text: #9ca3af;
+    --red: #e53935;
+    --red-hover: #c62828;
+    --red-light: #fdecea;
+    --red-border: rgba(229,57,53,0.2);
+    --green: #2e7d32;
+    --green-light: #e8f5e9;
+    --amber: #f59e0b;
+    --amber-light: #fffbeb;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(160deg, #f0f2f5 0%, #e8ecf1 100%);
+    min-height: 100vh;
+    color: var(--ink);
+    padding-bottom: 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    height: 64px;
+    box-shadow: var(--shadow-sm);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-dot {
+    width: 36px; height: 36px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: white;
+  }
+  .brand-text { font-size: 0.82rem; color: var(--muted); }
+  .brand-text strong { display: block; font-size: 0.95rem; color: var(--ink); font-weight: 600; }
+
+  .header-badge {
+    margin-left: auto;
+    background: var(--red-light);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 24px 36px;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  /* ── Main container ── */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px 20px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .card-header h3 {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .card-body { padding: 20px 22px; }
+
+  /* ── Instruction ── */
+  .instruction-text {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.72;
+  }
+  .instruction-text strong { color: var(--ink); }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 3px;
+    transition: width 0.35s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ── Question card ── */
+  .q-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .q-card.answered {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px var(--red-light);
+  }
+  .q-top {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--red);
+    min-width: 20px;
+    padding-top: 2px;
+  }
+  .q-text {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  /* ── Inline scale ── */
+  .scale-inline {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .scale-option {
+    flex: 1;
+    min-width: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .scale-option input[type="radio"] { display: none; }
+  .scale-btn-inner {
+    width: 100%;
+    height: 40px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .scale-option:hover .scale-btn-inner {
+    border-color: var(--red);
+    color: var(--red);
+    background: var(--red-light);
+  }
+  .scale-option input:checked + .scale-btn-inner {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+  }
+  .scale-val-label {
+    font-size: 9px;
+    color: var(--light-text);
+    text-align: center;
+    line-height: 1.3;
+    font-weight: 500;
+    max-width: 60px;
+  }
+  .scale-option input:checked ~ .scale-val-label {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  /* ── Submit ── */
+  .submit-btn {
+    width: 100%;
+    padding: 16px 24px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+    margin-top: 8px;
+  }
+  .submit-btn:hover {
+    background: var(--red-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(229,57,53,0.3);
+  }
+  .submit-btn:active { transform: translateY(0); }
+
+  .error-msg {
+    display: none;
+    font-size: 0.82rem;
+    color: var(--red);
+    background: var(--red-light);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .error-msg.show { display: block; }
+
+  /* ── Result ── */
+  .result-section {
+    display: none;
+    margin-top: 24px;
+    animation: riseUp 0.45s ease;
+  }
+  .result-section.show { display: block; }
+  @keyframes riseUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-score-card {
+    background: var(--red);
+    border-radius: var(--radius);
+    padding: 36px 28px;
+    text-align: center;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-score-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+  .result-score-card::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .score-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 10px;
+  }
+  .score-big {
+    font-size: 5rem;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .score-band {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 5px 16px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .result-desc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .result-desc-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 14px;
+  }
+  .result-quote {
+    border-left: 3px solid var(--red);
+    padding: 12px 16px;
+    background: var(--red-light);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .result-breakdown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.84rem;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .bd-q { color: var(--muted); max-width: 80%; line-height: 1.4; }
+  .bd-v { font-weight: 700; color: var(--red); min-width: 24px; text-align: right; }
+
+  .reset-btn {
+    width: 100%;
+    padding: 13px;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  @media (max-width: 500px) {
+    .scale-option { min-width: 44px; }
+    .scale-btn-inner { height: 36px; font-size: 12px; }
+    .scale-val-label { font-size: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="header">
+  <div class="header-brand">
+    <div class="brand-dot">M</div>
+    <div class="brand-text">
+      <strong>Monoshij</strong>
+      Reshape Your Mind
+    </div>
+  </div>
+  <div class="header-badge">Part 2 · Resilience Scan</div>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-eyebrow">Workshop: You, Interrupted</div>
+  <h1>The Resilience Scan</h1>
+  <p>A brief, validated measure of how well you recover from stress. Answer honestly — your first instinct is usually the most accurate.</p>
+</div>
+
+<div class="main">
+
+  <!-- Instruction -->
+  <div class="card">
+    <div class="card-header"><h3>Instructions</h3></div>
+    <div class="card-body">
+      <p class="instruction-text">
+        Read each statement below and think about how it <strong>generally applies to your life</strong> — not just today, but your overall pattern. Use the scale of <strong>1 to 5</strong> to show how much you agree or disagree with each statement.
+        <br><br>
+        Go with your gut — your honest, first response is the most useful one. <strong>There are no right or wrong answers here.</strong> Every response is valid.
+      </p>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="brs-prog"></div></div>
+    <div class="progress-label" id="brs-prog-txt">0 of 6 answered</div>
+  </div>
+
+  <!-- Questions injected here -->
+  <div id="brs-questions"></div>
+
+  <button class="submit-btn" onclick="calcBRS()">Calculate My Resilience Score →</button>
+  <div class="error-msg" id="brs-error">Please answer all 6 statements before calculating your score.</div>
+
+  <!-- Result -->
+  <div class="result-section" id="brs-result">
+    <div class="result-score-card">
+      <div class="score-eyebrow">Your Brief Resilience Score</div>
+      <div class="score-big" id="brs-score-display">—</div>
+      <div id="brs-band"></div>
+    </div>
+    <div class="result-desc-card">
+      <p id="brs-desc"></p>
+      <div class="result-quote" id="brs-quote"></div>
+    </div>
+    <div class="result-breakdown" id="brs-breakdown-wrap">
+      <div class="card-header"><h3>Your Responses</h3></div>
+      <div id="brs-breakdown"></div>
+    </div>
+    <button class="reset-btn" onclick="resetBRS()">↺ Start over</button>
+  </div>
+
+</div>
+
+<script>
+const BRS_ITEMS = [
+  { text: "I tend to bounce back quickly after hard times.", reversed: false },
+  { text: "I have a hard time making it through stressful events.", reversed: true },
+  { text: "It does not take me long to recover from a stressful event.", reversed: false },
+  { text: "It is hard for me to snap back when something bad happens.", reversed: true },
+  { text: "I usually come through difficult times with little trouble.", reversed: false },
+  { text: "I tend to take a long time to get over set-backs in my life.", reversed: true }
+];
+
+const SCALE_LABELS = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"];
+const brsAnswers = new Array(6).fill(null);
+
+function buildBRS() {
+  const container = document.getElementById('brs-questions');
+  BRS_ITEMS.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'brs-card-' + i;
+
+    let scaleHTML = '<div class="scale-inline">';
+    for (let v = 1; v <= 5; v++) {
+      scaleHTML += `
+        <label class="scale-option">
+          <input type="radio" name="brs_q${i}" value="${v}" onchange="brsSelect(${i}, ${v})">
+          <div class="scale-btn-inner">${v}</div>
+          <span class="scale-val-label">${SCALE_LABELS[v-1]}</span>
+        </label>`;
+    }
+    scaleHTML += '</div>';
+
+    card.innerHTML = `
+      <div class="q-top">
+        <span class="q-num">${i+1}</span>
+        <span class="q-text">${item.text}</span>
+      </div>
+      ${scaleHTML}
+    `;
+    container.appendChild(card);
+  });
+}
+
+function brsSelect(idx, val) {
+  brsAnswers[idx] = val;
+  document.getElementById('brs-card-' + idx).classList.add('answered');
+  const answered = brsAnswers.filter(v => v !== null).length;
+  document.getElementById('brs-prog').style.width = (answered / 6 * 100) + '%';
+  document.getElementById('brs-prog-txt').textContent = answered + ' of 6 answered';
+  document.getElementById('brs-error').classList.remove('show');
+}
+
+function calcBRS() {
+  if (brsAnswers.includes(null)) {
+    document.getElementById('brs-error').classList.add('show');
+    return;
+  }
+  const scored = brsAnswers.map((v, i) => BRS_ITEMS[i].reversed ? (6 - v) : v);
+  const avg = scored.reduce((a, b) => a + b, 0) / 6;
+  const score = avg.toFixed(2);
+
+  let band, desc, quote;
+  if (avg < 3.0) {
+    band = 'Low Resilience';
+    desc = "Your score suggests that stress tends to stay with you for a while, and bouncing back can feel like an uphill climb. That's not a flaw — it's useful information. Resilience isn't fixed; it's a set of skills that can be learned and strengthened. This workshop is a great place to start building.";
+    quote = '"This is where you are right now. It is not where you have to stay."';
+  } else if (avg <= 4.30) {
+    band = 'Moderate Resilience';
+    desc = "You have a solid foundation. When life gets hard, you eventually find your footing — sometimes quickly, sometimes after a period of struggle. Today is about understanding how you recover, and adding more tools to what's already working.";
+    quote = '"You already know how to rise. Now let\'s make it more intentional."';
+  } else {
+    band = 'High Resilience';
+    desc = "You tend to recover well from stress and adversity. You may even be a source of steadiness for the people around you. The next step is understanding the 'how' — so your resilience becomes a conscious strength, not just a quiet habit.";
+    quote = '"Strong people still need support. Use your resilience — and pass it on."';
+  }
+
+  document.getElementById('brs-score-display').textContent = score;
+  document.getElementById('brs-band').innerHTML = `<span class="score-band">${band}</span>`;
+  document.getElementById('brs-desc').textContent = desc;
+  document.getElementById('brs-quote').textContent = quote;
+
+  const breakdown = document.getElementById('brs-breakdown');
+  breakdown.innerHTML = '';
+  BRS_ITEMS.forEach((item, i) => {
+    breakdown.innerHTML += `
+      <div class="breakdown-row">
+        <span class="bd-q">${i+1}. ${item.text}</span>
+        <span class="bd-v">${brsAnswers[i]}</span>
+      </div>`;
+  });
+
+  const result = document.getElementById('brs-result');
+  result.classList.add('show');
+  setTimeout(() => result.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function resetBRS() {
+  brsAnswers.fill(null);
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('answered'));
+  document.getElementById('brs-result').classList.remove('show');
+  document.getElementById('brs-prog').style.width = '0%';
+  document.getElementById('brs-prog-txt').textContent = '0 of 6 answered';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildBRS();
+</script>
+</body>
+</html>
